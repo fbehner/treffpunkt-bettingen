@@ -30,8 +30,12 @@
 
     <header class="container-site flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
         <a href="{{ route('home') }}" class="flex items-center gap-3 text-dunkel no-underline hover:text-dunkel">
-            <x-symbol name="cup" class="size-7 text-rost" />
-            <span class="kicker">{{ $s['site_name'] }}</span>
+            {{-- Logo enthält den Namen bereits; Text daneben nur für Bildschirmleser --}}
+            <img src="{{ asset('images/logo-240.webp') }}"
+                 srcset="{{ asset('images/logo-240.webp') }} 240w, {{ asset('images/logo-480.webp') }} 480w"
+                 sizes="(min-width: 768px) 112px, 80px"
+                 width="240" height="240" alt="" class="size-20 md:size-28">
+            <span class="sr-only">{{ $s['site_name'] }} – zur Startseite</span>
         </a>
 
         <button type="button" class="-mr-2 inline-flex size-11 items-center justify-center rounded-lg md:hidden" data-nav-toggle aria-expanded="false" aria-controls="hauptmenu" aria-label="Menü">
