@@ -10,10 +10,20 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
 ## Stack
 - Laravel 12, Filament 4, Tailwind 4, PHP ≥ 8.2.
 - Hosting: green.ch **Webhosting S** – nur PHP + MySQL, SSH ja, **kein Git, kein
-  Node.js auf dem Server**, 4 Cronjobs. Deshalb: lokal bauen, per
-  `scripts/deploy.sh` (rsync) hochladen. Keine Queues/Worker voraussetzen
-  (`QUEUE_CONNECTION=sync`).
+  Node.js auf dem Server**, 4 Cronjobs. Deshalb lokal bauen und hochladen.
+  Keine Queues/Worker voraussetzen (`QUEUE_CONNECTION=sync`).
+- Deploy (Details: `docs/INSTALLATION.md`):
+  - **Windows (Standard bei Frank, kein rsync):** `scripts/build-package.ps1`
+    baut aus **HEAD** (nur Committetes!) `treffpunkt-bettingen-upload.zip` +
+    `server-update.sh` neben dem Repo-Ordner; beides ins Home auf dem Server,
+    dann `bash ~/server-update.sh` (DB-Sicherung, Wartungsmodus,
+    Versionstausch nach `~/app-alt-DATUM`, migrate, `ContentSeeder`, Caches).
+  - Alternativ `scripts/deploy.sh` (rsync, Zugangsdaten in `.deploy.env`).
+  - Ältere `php` per SSH → `DEPLOY_PHP=php8.3`.
+- Lokale Entwicklung unter Windows (PowerShell/Git Bash).
 - Lokal SQLite, auf dem Server MySQL – Migrationen müssen auf beiden laufen.
+- Scheduler (`routes/console.php`) läuft über einen Cronjob; aktuell nur
+  Aufräumen des E-Mail-Protokolls (`model:prune` für `SentMail`, 12 Monate).
 
 ## Gestaltung (vom Plakat)
 - Farben in `resources/css/app.css` (`@theme`): creme, beige, rost, senf, gruen,
@@ -34,6 +44,14 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
 - Mitgliedschaftsarten und Altersgrenzen: `App\Support\MembershipType`;
   Beiträge in den Einstellungen. Gesuche (Personendaten) nur für Admins.
 - E-Mail-Versand nie blockierend: Fehler loggen, Gesuch trotzdem speichern.
+- Jede versandte Mail landet über `App\Listeners\LogSentMail` im
+  E-Mail-Protokoll (`SentMail`), sichtbar in `/admin` und im Backoffice
+  (gemeinsame Teile in `App\Filament\Shared\SentMails`).
+- Benutzerkonten entstehen nur über Einladungen (`App\Support\Invitations`):
+  Einladen → Registrieren per Link (ohne Rollen) → Webadmin vergibt Rollen.
+  Einladungslinks bleiben nach dem Senden gültig.
+- Beitrittsgesuche: mögliche Duplikate erkennen
+  (`MembershipApplication::possibleDuplicates()`), still als Duplikat erledigen.
 - Ton der Website: „ihr/euch“ (wie auf dem Plakat). E-Mails an
   Erziehungsberechtigte: „Sie“.
 - `ContentSeeder` legt nur fehlende Startinhalte an und überschreibt nie
@@ -53,6 +71,12 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
   `config('app.timezone')` umrechnen.
 - Backoffice-Code unter `app/Filament/Backoffice/`. Mitgliedschaft entsteht nur
   über „Aufnehmen“ (`MembershipApplication::accept()`) oder direkte Erfassung.
+  Bei der Aufnahme geht eine Willkommens-E-Mail raus (`App\Support\MembershipMails`).
+- Datumsfelder im Backoffice zum Eintippen (TT.MM.JJJJ):
+  `App\Filament\Backoffice\Forms\SwissDate::make()` statt DatePicker.
+- Deutsche Fehlermeldungen/Übersetzungen in `lang/de` bzw. `lang/de.json`.
+- Speichern/Abbrechen bleiben bei langen Formularen am Bildschirmrand sichtbar
+  (`BasePage::stickyFormActions()` im `AppServiceProvider`).
 
 ## Vor jedem Commit
 ```bash
