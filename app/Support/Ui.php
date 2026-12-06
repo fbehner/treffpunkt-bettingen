@@ -44,6 +44,18 @@ class Ui
         return asset('storage/'.ltrim($path, '/'));
     }
 
+    /** Video-Kennung aus einem YouTube-Link (youtu.be, watch?v=, embed, shorts). */
+    public static function youtubeId(?string $url): ?string
+    {
+        if (blank($url)) {
+            return null;
+        }
+
+        $pattern = '~^(?:https?://)?(?:www\.|m\.)?(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})(?:[?&#/].*)?$~';
+
+        return preg_match($pattern, trim($url), $m) ? $m[1] : null;
+    }
+
     /** Interne Links relativ lassen, alles andere unverändert. */
     public static function link(?string $url): ?string
     {

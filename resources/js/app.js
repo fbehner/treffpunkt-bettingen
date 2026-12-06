@@ -10,6 +10,24 @@ if (toggle && nav) {
     });
 }
 
+// Video: YouTube erst nach Klick laden (Datenschutz).
+document.querySelectorAll('[data-video]').forEach((box) => {
+    const button = box.querySelector('[data-video-play]');
+    if (!button) return;
+
+    button.addEventListener('click', () => {
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(box.dataset.video)}?autoplay=1&rel=0`;
+        iframe.title = box.dataset.videoTitle || 'Video';
+        iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.className = 'absolute inset-0 h-full w-full';
+        button.replaceWith(iframe);
+        iframe.focus();
+    });
+});
+
 // Beitrittsgesuch: nur die Felder zur gewählten Mitgliedschaft zeigen.
 const form = document.querySelector('[data-membership-form]');
 

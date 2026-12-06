@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Schemas;
 
+use App\Support\Ui;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\FileUpload;
@@ -10,6 +11,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
@@ -50,6 +52,7 @@ class PageBlocks
                 self::hero(),
                 self::text(),
                 self::media(),
+                self::video(),
                 self::cards(),
                 self::columns(),
                 self::facts(),
@@ -192,6 +195,37 @@ class PageBlocks
                     ->options(['left' => 'links', 'right' => 'rechts'])
                     ->default('left')
                     ->native(false),
+                self::background(),
+                self::anchorFields(),
+            ]);
+    }
+
+    private static function video(): Block
+    {
+        return Block::make('video')
+            ->label(fn (?array $state) => self::blockLabel('Video (YouTube)', $state))
+            ->icon(Heroicon::OutlinedPlayCircle)
+            ->schema([
+                ...self::headingFields(),
+                Textarea::make('text')->label('Text')->rows(3),
+                TextInput::make('url')
+                    ->label('YouTube-Link')
+                    ->required()
+                    ->placeholder('https://youtu.be/…')
+                    ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                        if (! Ui::youtubeId($value)) {
+                            $fail('Bitte einen YouTube-Link angeben, z. B. https://youtu.be/…');
+                        }
+                    }),
+                Toggle::make('embed')
+                    ->label('Auf der Website abspielen')
+                    ->default(false)
+                    ->helperText('Ein: Das Video läuft direkt auf der Seite – YouTube wird erst nach dem Klick geladen. Geht nur, wenn beim Video in YouTube Studio „Einbetten zulassen“ aktiv ist. Aus: Der Klick öffnet das Video auf YouTube.'),
+                TextInput::make('title')
+                    ->label('Titel des Films')
+                    ->helperText('Steht auf dem Vorschaubild und wird von Bildschirmlesern vorgelesen.')
+                    ->default('Info-Film'),
+                ...self::image('image', 'Vorschaubild (optional)'),
                 self::background(),
                 self::anchorFields(),
             ]);

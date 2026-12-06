@@ -143,6 +143,17 @@ class ContentSeeder extends Seeder
         }
     }
 
+    /** Info-Film auf der Startseite (auch von der Migration add_info_film_to_home verwendet). */
+    public const INFO_FILM = [
+        'kicker' => 'Info-Film',
+        'heading' => 'Das Projekt in bewegten Bildern.',
+        'text' => 'Was an der Hauptstrasse 85 entstehen soll und warum Bettingen einen Treffpunkt braucht – kurz erklärt im Film.',
+        'url' => 'https://youtu.be/Y9he93Z2FY8',
+        'embed' => false, // Einbetten ist beim Video (noch) nicht erlaubt
+        'title' => 'Info-Film ansehen',
+        'background' => 'dunkel',
+    ];
+
     /** Ein Baustein im Format des Filament-Builders. */
     private static function block(string $type, array $data): array
     {
@@ -171,6 +182,7 @@ class ContentSeeder extends Seeder
                         'secondary_label' => 'Mitglied werden',
                         'secondary_url' => '/mitglied-werden',
                     ]),
+                    self::block('video', self::INFO_FILM),
                     self::block('cards', [
                         'kicker' => 'Erdgeschoss · das Basisangebot',
                         'heading' => 'Einkaufen und einkehren.',
