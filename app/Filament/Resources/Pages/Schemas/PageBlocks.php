@@ -208,6 +208,10 @@ class PageBlocks
             ->schema([
                 ...self::headingFields(),
                 Textarea::make('text')->label('Text')->rows(3),
+                Textarea::make('note')
+                    ->label('Hinweis zum Film')
+                    ->rows(2)
+                    ->helperText('Optional, hervorgehoben unter dem Text – z. B. wenn der Film nicht mehr dem aktuellen Stand entspricht.'),
                 TextInput::make('url')
                     ->label('YouTube-Link')
                     ->required()

@@ -33,7 +33,8 @@ class SiteTest extends TestCase
             ->assertSee('Lesungen')
             ->assertSee('Wo wir stehen.')
             ->assertSee('Ja an der Gemeindeversammlung')
-            ->assertDontSee('Dorfladen')
+            ->assertDontSee('Einkaufen und einkehren.')
+            ->assertDontSee('Dorfladen & Café')
             ->assertDontSee('dorfladen.jpg');
     }
 

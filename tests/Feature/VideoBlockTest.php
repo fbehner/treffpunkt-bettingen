@@ -49,6 +49,27 @@ class VideoBlockTest extends TestCase
             ->assertDontSee('youtube-nocookie', false);
     }
 
+    public function test_info_film_hat_hinweis_auf_ursprungskonzept(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Der Film zeigt noch das ursprüngliche Konzept mit Dorfladen und Café.');
+    }
+
+    public function test_migration_setzt_hinweis_nur_wenn_er_fehlt(): void
+    {
+        $home = Page::where('slug', 'startseite')->first();
+        $blocks = $home->blocks;
+        $video = collect($blocks)->search(fn ($b) => $b['type'] === 'video');
+        unset($blocks[$video]['data']['note']);
+        $blocks[] = ['type' => 'video', 'data' => ['url' => 'https://youtu.be/Y9he93Z2FY8', 'note' => 'Eigener Hinweis']];
+        $home->update(['blocks' => $blocks]);
+
+        (require database_path('migrations/2026_12_09_130000_add_note_to_info_film.php'))->up();
+
+        $blocks = Page::where('slug', 'startseite')->first()->blocks;
+        $this->assertSame(ContentSeeder::INFO_FILM_NOTE, $blocks[$video]['data']['note']);
+        $this->assertSame('Eigener Hinweis', end($blocks)['data']['note']);
+    }
+
     public function test_eingebettet_erst_nach_klick(): void
     {
         $this->pageWithVideo(['url' => 'https://youtu.be/Y9he93Z2FY8', 'embed' => true]);

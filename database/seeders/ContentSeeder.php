@@ -159,11 +159,14 @@ class ContentSeeder extends Seeder
 
     public const INFOVERANSTALTUNG_BODY = '<p>Am 14. November 2026 hat die Kerngruppe das Konzept für den Treffpunkt an der Hauptstrasse 85 öffentlich in der Baslerhof-Scheune vorgestellt.</p><p>Wie es seither weitergegangen ist, lest ihr auf der Seite <a href="/projekt">Projekt</a>.</p>';
 
+    public const INFO_FILM_NOTE = 'Der Film zeigt noch das ursprüngliche Konzept mit Dorfladen und Café. Inzwischen ist der Laden nicht mehr Teil des Konzepts – im Zentrum steht das Café.';
+
     /** Info-Film auf der Startseite (auch von der Migration add_info_film_to_home verwendet). */
     public const INFO_FILM = [
         'kicker' => 'Info-Film',
         'heading' => 'Das Projekt in bewegten Bildern.',
         'text' => 'Was an der Hauptstrasse 85 entstehen soll und warum Bettingen einen Treffpunkt braucht – kurz erklärt im Film.',
+        'note' => self::INFO_FILM_NOTE,
         'url' => 'https://youtu.be/Y9he93Z2FY8',
         'embed' => false, // Einbetten ist beim Video (noch) nicht erlaubt
         'title' => 'Info-Film ansehen',

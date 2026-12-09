@@ -17,6 +17,12 @@
             @if (filled($data['text'] ?? null))
                 <p class="mt-5 max-w-md text-xl leading-relaxed {{ $dark ? 'text-creme/90' : '' }}">{{ $data['text'] }}</p>
             @endif
+            @if (filled($data['note'] ?? null))
+                <p class="mt-6 flex max-w-md gap-3 rounded-xl bg-senf px-4 py-3 text-[15px] leading-snug text-dunkel">
+                    <span class="font-bold uppercase tracking-wider text-xs pt-0.5">Hinweis</span>
+                    <span>{{ $data['note'] }}</span>
+                </p>
+            @endif
         </div>
 
         <figure>
