@@ -19,16 +19,16 @@ class Setting extends Model
 
     public const DEFAULTS = [
         'site_name' => 'Treffpunkt Bettingen',
-        'meta_description' => 'Dorfladen & Café an der Hauptstrasse 85: ein Treffpunkt für ganz Bettingen. Verein Treffpunkt Bettingen.',
+        'meta_description' => 'Café und Treffpunkt an der Hauptstrasse 85: ein Ort für ganz Bettingen. Verein Treffpunkt Bettingen.',
         'contact_email' => 'info@treffpunkt-bettingen.ch',
         'address' => "Verein Treffpunkt Bettingen\n4126 Bettingen",
         'footer_text' => 'Von Bettingern für Bettinger.',
         'statutes_file' => 'dokumente/statuten-treffpunkt-bettingen.pdf',
 
         // Hinweisband ganz oben (leer = ausgeblendet)
-        'banner_label' => 'Nächster Schritt',
-        'banner_text' => 'Einwohnergemeindeversammlung am 8. Dezember 2026 – Grundsatzentscheid zum Konzept',
-        'banner_link' => '/projekt#stand',
+        'banner_label' => 'Neu',
+        'banner_text' => 'Ja an der Gemeindeversammlung – bis Frühling 2027 klären wir die offenen Punkte.',
+        'banner_link' => '/aktuelles/ja-zum-konzept',
 
         // Jahresbeiträge in CHF (Beitrittsgesuch)
         'fee_einzel' => 50,
@@ -37,7 +37,7 @@ class Setting extends Model
         'fee_jugend' => 20,
         'fee_kind' => 10,
         'fee_verein' => 100,
-        'membership_note' => 'Der Mitgliederbeitrag wird jeweils per 1. Januar fällig, erstmals im Januar 2027 – falls das Projekt an der Gemeindeversammlung vom 8. Dezember 2026 bewilligt wird. Andernfalls fällt das Gesuch ohne Kostenfolge dahin.',
+        'membership_note' => 'Der erste Mitgliederbeitrag wird erst fällig, wenn die Gemeindeversammlung das Projekt im Frühling 2027 definitiv bewilligt hat, danach jeweils per 1. Januar. Andernfalls fällt das Gesuch ohne Kostenfolge dahin.',
 
         // Raumreservation
         'reservation_email' => '', // leer = Kontakt-E-Mail

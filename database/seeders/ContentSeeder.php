@@ -30,12 +30,10 @@ class ContentSeeder extends Seeder
         $disk = Storage::disk('public');
         $files = [
             'cafe.jpg' => 'bilder/cafe.jpg',
-            'dorfladen.jpg' => 'bilder/dorfladen.jpg',
             'ug-familien.jpg' => 'bilder/ug-familien.jpg',
             'ug-jugend.jpg' => 'bilder/ug-jugend.jpg',
             'statuten-treffpunkt-bettingen.pdf' => 'dokumente/statuten-treffpunkt-bettingen.pdf',
             'einrichtungsplan-eg-ug-entwurf-v4.pdf' => 'dokumente/einrichtungsplan-eg-ug-entwurf-v4.pdf',
-            'beilage-egv-8-dezember-2026-entwurf.pdf' => 'dokumente/beilage-egv-8-dezember-2026-entwurf.pdf',
         ];
 
         foreach ($files as $source => $target) {
@@ -109,6 +107,7 @@ class ContentSeeder extends Seeder
     private function posts(): void
     {
         $posts = [
+            self::POST_JA_SLUG => self::POST_JA,
             'gemeindeversammlung-8-dezember-2026' => [
                 'title' => 'Einwohnergemeindeversammlung: Grundsatzentscheid zum Treffpunkt',
                 'kind' => 'event',
@@ -124,7 +123,7 @@ class ContentSeeder extends Seeder
                 'event_starts_at' => '2026-11-14 00:00:00',
                 'event_location' => 'Baslerhof-Scheune, Bettingen',
                 'excerpt' => 'Die Kerngruppe hat das Konzept für den Treffpunkt der ganzen Bevölkerung vorgestellt.',
-                'body' => '<p>Am 14. November 2026 hat die Kerngruppe das Konzept für den Treffpunkt an der Hauptstrasse 85 öffentlich in der Baslerhof-Scheune vorgestellt.</p><p>Die Unterlagen zur Gemeindeversammlung vom 8. Dezember findet ihr auf der Seite <a href="/projekt">Projekt</a>.</p>',
+                'body' => self::INFOVERANSTALTUNG_BODY,
                 'published_at' => '2026-11-14 20:00:00',
                 'is_published' => true,
             ],
@@ -143,6 +142,23 @@ class ContentSeeder extends Seeder
         }
     }
 
+    /** Meldung nach der Einwohnergemeindeversammlung (auch von der Migration update_content_after_egv verwendet). */
+    public const POST_JA_SLUG = 'ja-zum-konzept';
+
+    public const POST_JA = [
+        'title' => 'Ja zum Konzept für den Treffpunkt',
+        'kind' => 'news',
+        'excerpt' => 'Die Einwohnergemeindeversammlung vom 8. Dezember 2026 hat dem Konzept im Grundsatz zugestimmt. Den Dorfladen haben wir aus dem Konzept genommen – im Zentrum steht das Café.',
+        'body' => '<p>Die Einwohnergemeindeversammlung hat am 8. Dezember 2026 Ja gesagt: Das Konzept für den Treffpunkt an der Hauptstrasse 85 wird weiterverfolgt. Herzlichen Dank allen, die mitgedacht, mitdiskutiert und mitgestimmt haben!</p>'
+            .'<h2>Was sich am Konzept geändert hat</h2><p>Den Dorfladen haben wir aus dem Konzept genommen: Wir gehen nicht mehr davon aus, eine Betreiberin oder einen Betreiber zu finden, der einen Laden in einem kleinen Dorf so idealistisch führt. Im Erdgeschoss steht nun das Café im Zentrum. Es ist kein Restaurant und ergänzt das Gastronomie-Angebot im Dorf, gerade den Baslerhof, statt mit ihm zu konkurrieren. Als zusätzliche Dienstleistung prüfen wir eine Poststelle im Café.</p>'
+            .'<h2>Wie es weitergeht</h2><p>Ein Ja ist kein Blankoscheck, sondern der Auftrag, die offenen Punkte zu klären. Bis zum Frühling 2027 arbeiten wir das Betriebskonzept aus und klären Kosten, Verträge und Bewilligungen – auch gemeinsam mit den Mietenden im Haus. Im April 2027 entscheidet die Gemeinde definitiv, mit allen Zahlen auf dem Tisch.</p>'
+            .'<p><a href="/projekt#stand">Zum Projektstand</a> · <a href="/mitglied-werden">Mitglied werden</a></p>',
+        'published_at' => '2026-12-09 08:00:00',
+        'is_published' => true,
+    ];
+
+    public const INFOVERANSTALTUNG_BODY = '<p>Am 14. November 2026 hat die Kerngruppe das Konzept für den Treffpunkt an der Hauptstrasse 85 öffentlich in der Baslerhof-Scheune vorgestellt.</p><p>Wie es seither weitergegangen ist, lest ihr auf der Seite <a href="/projekt">Projekt</a>.</p>';
+
     /** Info-Film auf der Startseite (auch von der Migration add_info_film_to_home verwendet). */
     public const INFO_FILM = [
         'kicker' => 'Info-Film',
@@ -160,7 +176,7 @@ class ContentSeeder extends Seeder
         return ['type' => $type, 'data' => $data];
     }
 
-    private function pageDefinitions(): array
+    public function pageDefinitions(): array
     {
         return [
             Page::HOME_SLUG => [
@@ -170,10 +186,10 @@ class ContentSeeder extends Seeder
                 'sort' => 0,
                 'blocks' => [
                     self::block('hero', [
-                        'kicker' => 'Dorfladen & Café · Hauptstrasse 85 · in Planung',
+                        'kicker' => 'Café & Treffpunkt · Hauptstrasse 85 · in Planung',
                         'headline' => 'Ein Ort des',
                         'headline_accent' => 'aktiven Treffens.',
-                        'lead' => 'In Bettingen fehlt ein Dorftreffpunkt. An der Hauptstrasse 85 soll er entstehen: ein Dorfladen mit Café, tagsüber belebt – und am Abend offen für Vereine, Gruppen und alle, die etwas vorhaben.',
+                        'lead' => 'In Bettingen fehlt ein Dorftreffpunkt. An der Hauptstrasse 85 soll er entstehen: ein Café, tagsüber belebt – und am Abend offen für Vereine, Gruppen und alle, die etwas vorhaben.',
                         'image' => 'bilder/cafe.jpg',
                         'image_alt' => 'Visualisierung des Cafés mit geschwungener Theke und Holztischen',
                         'image_caption' => 'Stimmungsbild – keine Bauplanung',
@@ -183,28 +199,13 @@ class ContentSeeder extends Seeder
                         'secondary_url' => '/mitglied-werden',
                     ]),
                     self::block('video', self::INFO_FILM),
-                    self::block('cards', [
+                    self::block('media', [
                         'kicker' => 'Erdgeschoss · das Basisangebot',
-                        'heading' => 'Einkaufen und einkehren.',
-                        'background' => 'creme',
-                        'items' => [
-                            [
-                                'title' => 'Dorfladen',
-                                'text' => 'Produkte des täglichen Bedarfs – mit Schwerpunkt auf frischen, lokalen und regionalen Produkten. Das stärkt die Wertschöpfung in der Region.',
-                                'image' => 'bilder/dorfladen.jpg',
-                                'image_alt' => 'Visualisierung des Dorfladens mit Marktstand und Kühlregalen',
-                                'link_label' => 'Mehr zum Dorfladen',
-                                'link_url' => '/das-haus#eg',
-                            ],
-                            [
-                                'title' => 'Café',
-                                'text' => 'Das Herzstück: ein offener, heimeliger Treffpunkt für Znüni, Mittag oder einen Kaffee zwischendurch – für Jung und Alt. Klimatisiert, also auch ein kühler Ort an heissen Tagen.',
-                                'image' => 'bilder/cafe.jpg',
-                                'image_alt' => 'Visualisierung des Cafés mit Holztischen und Regalen mit Hofprodukten',
-                                'link_label' => 'Mehr zum Café',
-                                'link_url' => '/das-haus#cafe',
-                            ],
-                        ],
+                        'heading' => 'Einkehren und begegnen.',
+                        'body' => '<p>Das Herzstück: ein offenes, heimeliges Café für Znüni, Zvieri oder einen Kaffee zwischendurch – für Jung und Alt. Kein Restaurant, sondern eine Ergänzung zum Gastronomie-Angebot im Dorf.</p><ul><li>Klimatisiert – auch ein kühler Ort an heissen Tagen</li><li>Abends reservierbar für Kurse, Sitzungen und Treffen</li><li>Geprüft wird zudem eine Poststelle im Café</li></ul><p><a href="/das-haus#eg">Mehr zum Café</a></p>',
+                        'image' => 'bilder/cafe.jpg',
+                        'image_alt' => 'Visualisierung des Cafés mit Holztischen und Regalen mit Hofprodukten',
+                        'image_side' => 'left',
                     ]),
                     self::block('cards', [
                         'kicker' => 'Untergeschoss',
@@ -228,7 +229,7 @@ class ContentSeeder extends Seeder
                     self::block('columns', [
                         'heading' => 'Ein Haus, das den ganzen Tag lebt.',
                         'items' => [
-                            ['label' => 'Tagsüber', 'tone' => 'senf', 'title' => 'Laden & Café offen', 'text' => 'Die Betreiberin führt Dorfladen und Café. Spontane Begegnungen für alle.'],
+                            ['label' => 'Tagsüber', 'tone' => 'senf', 'title' => 'Café offen', 'text' => 'Die Betreiberin führt das Café. Spontane Begegnungen für alle.'],
                             ['label' => 'Abends', 'tone' => 'gruen', 'title' => 'Der Verein übernimmt', 'text' => 'Die Caféfläche ist reservierbar für Kurse, Sitzungen, Treffen und Veranstaltungen.'],
                             ['label' => 'Samstagabend', 'tone' => 'dunkel', 'title' => 'Jugendtreff', 'text' => 'Im Untergeschoss, unter Aufsicht – ein geschützter Treffpunkt für die Bettinger Jugend.'],
                         ],
@@ -268,15 +269,14 @@ class ContentSeeder extends Seeder
                 'kicker' => 'Das Haus',
                 'headline' => 'Hauptstrasse 85.',
                 'headline_accent' => 'Mitten im Dorf.',
-                'lead' => 'Die Liegenschaft gehört der Gemeinde und wird teilsaniert. Im Erdgeschoss sollen Dorfladen und Café einziehen, im Untergeschoss Räume für Familien, Gruppen und die Jugend. Ein neuer Lift macht beide Geschosse hindernisfrei zugänglich.',
-                'meta_description' => 'Dorfladen und Café im Erdgeschoss, Räume für Familien, Jugend und Gruppen im Untergeschoss: so soll das Haus an der Hauptstrasse 85 werden.',
+                'lead' => 'Die Liegenschaft gehört der Gemeinde und wird teilsaniert. Im Erdgeschoss soll ein Café einziehen, im Untergeschoss Räume für Familien, Gruppen und die Jugend. Ein neuer Lift macht beide Geschosse hindernisfrei zugänglich.',
+                'meta_description' => 'Café im Erdgeschoss, Räume für Familien, Jugend und Gruppen im Untergeschoss: so soll das Haus an der Hauptstrasse 85 werden.',
                 'is_published' => true,
                 'show_in_nav' => true,
                 'sort' => 1,
                 'blocks' => [
                     self::block('facts', [
                         'items' => [
-                            ['value' => '45.8 m²', 'label' => 'Dorfladen', 'tone' => 'senf'],
                             ['value' => '89.1 m²', 'label' => 'Café und Treffpunkt', 'tone' => 'rost'],
                             ['value' => 'rund 42', 'label' => 'Sitzplätze im Café', 'tone' => 'gruen'],
                             ['value' => '57.4 m²', 'label' => 'Untergeschoss, zwei Räume', 'tone' => 'dunkel'],
@@ -285,22 +285,13 @@ class ContentSeeder extends Seeder
                     ]),
                     self::block('media', [
                         'kicker' => 'Erdgeschoss',
-                        'heading' => 'Dorfladen',
-                        'body' => '<p>Die Grundversorgung im Dorf – mit Schwerpunkt auf frischen, lokalen und regionalen Produkten.</p><ul><li>Marktstand für Früchte und Gemüse</li><li>Kühlnische «Frisch &amp; Regional»</li><li>Trockensortiment, Getränke, Haushalt</li><li>Kasse an der Kaffee-Bar</li></ul>',
-                        'image' => 'bilder/dorfladen.jpg',
-                        'image_alt' => 'Visualisierung Dorfladen: Wandregale, Marktstand, Kühlschrankreihe',
+                        'heading' => 'Café',
+                        'body' => '<p>Tagsüber Treffpunkt für Znüni, Zvieri und Kaffee – kein Restaurant, sondern eine Ergänzung zum Gastronomie-Angebot im Dorf. Abends Raum für Kurse, Sitzungen und Veranstaltungen – reservierbar über den Verein.</p><ul><li>Kaffee-Bar mit Frischtheke</li><li>Café- und Bistrotische, rund 42 Plätze</li><li>Regale mit Hofprodukten und Brot</li><li>Klimatisiert – ein kühler Ort an heissen Tagen</li><li>Geprüft wird zudem eine Poststelle im Café</li></ul>',
+                        'image' => 'bilder/cafe.jpg',
+                        'image_alt' => 'Visualisierung Café: geschwungene Theke, Holztische, Regale mit Hofprodukten',
                         'image_side' => 'left',
                         'anchor' => 'eg',
                         'anchor_label' => 'Erdgeschoss',
-                    ]),
-                    self::block('media', [
-                        'kicker' => 'Erdgeschoss',
-                        'heading' => 'Café',
-                        'body' => '<p>Tagsüber Treffpunkt für Znüni, Mittag und Kaffee. Abends Raum für Kurse, Sitzungen und Veranstaltungen – reservierbar über den Verein.</p><ul><li>Kaffee-Bar mit Frischtheke</li><li>Café- und Bistrotische, rund 42 Plätze</li><li>Regale mit Hofprodukten und Brot</li><li>Klimatisiert – ein kühler Ort an heissen Tagen</li></ul>',
-                        'image' => 'bilder/cafe.jpg',
-                        'image_alt' => 'Visualisierung Café: geschwungene Theke, Holztische, Regale mit Hofprodukten',
-                        'image_side' => 'right',
-                        'anchor' => 'cafe',
                     ]),
                     self::block('cards', [
                         'kicker' => 'Untergeschoss',
@@ -331,13 +322,13 @@ class ContentSeeder extends Seeder
                         'anchor_label' => 'Für alle zugänglich',
                         'items' => [
                             ['tone' => 'weiss', 'label' => 'Ohne Hindernisse', 'title' => 'Mit Rollator, Rollstuhl oder Kinderwagen', 'text' => 'Ein neuer Lift erschliesst beide Geschosse. Räume und Anlagen werden möglichst hindernisfrei nach SIA-Norm 500 gestaltet. WC und rollstuhlgerechtes WC mit Wickeltisch im Erdgeschoss.'],
-                            ['tone' => 'weiss', 'label' => 'Kühler Ort', 'title' => 'Klimatisiert', 'text' => 'Laden und Café sollen klimatisiert werden. Ältere und hitzeempfindliche Menschen finden an heissen Tagen einen angenehm temperierten Ort.'],
+                            ['tone' => 'weiss', 'label' => 'Kühler Ort', 'title' => 'Klimatisiert', 'text' => 'Das Café soll klimatisiert werden. Ältere und hitzeempfindliche Menschen finden an heissen Tagen einen angenehm temperierten Ort.'],
                             ['tone' => 'weiss', 'label' => 'Nach klaren Regeln', 'title' => 'Reservieren und zurückgeben', 'text' => 'Ein Reservationssystem und eine verbindliche Hausordnung sorgen dafür, dass die Räume so zurückgegeben werden, wie man sie vorgefunden hat.'],
                         ],
                     ]),
                     self::block('download', [
                         'heading' => 'Einrichtungsplan Erd- und Untergeschoss',
-                        'text' => 'Entwurf, Version 4 vom 15. Oktober 2026. Die Visualisierungen sind Stimmungsbilder der Kerngruppe und keine Bauplanung – die definitive Gestaltung folgt mit dem Bauprojekt.',
+                        'text' => 'Entwurf, Version 4 vom 15. Oktober 2026 – noch mit dem Dorfladen, der inzwischen nicht mehr Teil des Konzepts ist. Die Visualisierungen sind Stimmungsbilder der Kerngruppe und keine Bauplanung – die definitive Gestaltung folgt mit dem Bauprojekt.',
                         'file' => 'dokumente/einrichtungsplan-eg-ug-entwurf-v4.pdf',
                         'button_label' => 'Plan herunterladen (PDF, 5.8 MB)',
                         'anchor' => 'plaene',
@@ -359,12 +350,11 @@ class ContentSeeder extends Seeder
                 'blocks' => [
                     self::block('columns', [
                         'kicker' => 'Unser Konzept',
-                        'heading' => 'Einkaufen, einkehren, begegnen.',
+                        'heading' => 'Einkehren, begegnen, mitmachen.',
                         'anchor' => 'konzept',
                         'anchor_label' => 'Konzept',
                         'items' => [
-                            ['label' => 'Einkaufen', 'tone' => 'senf', 'title' => 'Dorfladen', 'text' => 'Ergänzt die Versorgung im Dorf mit Produkten des täglichen Bedarfs. Lokale und regionale Produkte werden gezielt berücksichtigt.'],
-                            ['label' => 'Einkehren', 'tone' => 'rost', 'title' => 'Café', 'text' => 'Das Herzstück: ein offener, heimeliger Treffpunkt für Znüni, Mittag oder einen Kaffee zwischendurch.'],
+                            ['label' => 'Einkehren', 'tone' => 'rost', 'title' => 'Café', 'text' => 'Das Herzstück: ein offener, heimeliger Treffpunkt für Znüni, Zvieri oder einen Kaffee zwischendurch. Geprüft wird zudem eine Poststelle im Café.'],
                             ['label' => 'Begegnen', 'tone' => 'gruen', 'title' => 'Abends für alle', 'text' => 'Nach Betriebsschluss steht die Caféfläche für Kurse, Sitzungen, Treffen und kleinere Veranstaltungen zur Verfügung – reservierbar über einen digitalen Kalender.'],
                             ['label' => 'Spielen und treffen', 'tone' => 'dunkel', 'title' => 'Untergeschoss', 'text' => 'Raum für Familien und Kinder, für Gruppen und Kurse – und am Samstagabend ein betreuter Jugendtreff.'],
                             ['label' => 'Für alle offen', 'tone' => 'beige', 'title' => 'Jung und Alt', 'text' => 'Für Familien, Kinder, Jugendliche, Erwachsene und ältere Menschen ebenso wie für Vereine und Gruppen.'],
@@ -372,8 +362,8 @@ class ContentSeeder extends Seeder
                         ],
                     ]),
                     self::block('text', [
-                        'heading' => 'Mehr als ein Dorfladen.',
-                        'body' => '<p>Ein reiner Dorfladen, getragen von einzelnen Betreibern, hat es in einem kleinen Dorf schwer. Unser Konzept setzt deshalb breiter an. Laden und Café bilden die sichtbare, täglich nutzbare Basis. Dazu kommen Begegnungs-, Kurs- und Veranstaltungsangebote, die aus der Bevölkerung selbst entstehen.</p><blockquote>Der Laden bringt Leute ins Haus, das Café hält sie dort, und der Verein macht aus dem Haus einen Ort, der dem ganzen Dorf gehört.</blockquote>',
+                        'heading' => 'Ergänzen statt konkurrieren.',
+                        'body' => '<p>Ursprünglich war im Erdgeschoss auch ein Dorfladen vorgesehen. Wir gehen aber nicht mehr davon aus, eine Betreiberin oder einen Betreiber zu finden, der einen Laden in einem kleinen Dorf so idealistisch führt – deshalb haben wir ihn aus dem Konzept genommen. Das Café bildet die sichtbare, täglich nutzbare Basis. Es ist kein Restaurant und ergänzt das Gastronomie-Angebot im Dorf, gerade den Baslerhof, statt mit ihm zu konkurrieren. Dazu kommen Begegnungs-, Kurs- und Veranstaltungsangebote, die aus der Bevölkerung selbst entstehen.</p><blockquote>Das Café bringt Leute ins Haus, und der Verein macht aus dem Haus einen Ort, der dem ganzen Dorf gehört.</blockquote>',
                         'background' => 'beige',
                     ]),
                     self::block('columns', [
@@ -384,12 +374,12 @@ class ContentSeeder extends Seeder
                         'items' => [
                             ['label' => 'Eigentümerin', 'tone' => 'beige', 'title' => 'Gemeinde', 'text' => 'Bleibt Eigentümerin der Liegenschaft und vermietet die Räume an den Trägerverein. Sie muss den Betrieb weder führen noch finanzieren.'],
                             ['label' => 'Mieter', 'tone' => 'rost', 'title' => 'Trägerverein', 'text' => 'Betreibt den Treffpunkt, ist für Nutzung und Zustand verantwortlich und organisiert die Reservationen für Vereine, Gruppen und Bevölkerung.'],
-                            ['label' => 'Betriebsauftrag', 'tone' => 'gruen', 'title' => 'Betreiberin (GmbH)', 'text' => 'Führt Dorfladen und Café professionell und wirtschaftlich verantwortet. Sie finanziert die Einrichtung – getrennt vom Sanierungskredit der Gemeinde.'],
+                            ['label' => 'Betriebsauftrag', 'tone' => 'gruen', 'title' => 'Betreiberin (GmbH)', 'text' => 'Führt das Café professionell und wirtschaftlich verantwortet. Sie finanziert die Einrichtung – getrennt vom Sanierungskredit der Gemeinde.'],
                         ],
                     ]),
                     self::block('text', [
                         'heading' => 'Weshalb ein Verein – und weshalb eine GmbH.',
-                        'body' => '<h3>Der Verein</h3><ul><li><strong>Verankerung:</strong> Der Verein stützt das Projekt in der Bevölkerung ab und trägt es über die Aufbauphase hinaus.</li><li><strong>Fördergelder:</strong> Gesuche an Lotteriefonds und Stiftungen setzen eine klar geregelte Trägerschaft voraus.</li><li><strong>Spenden:</strong> Beiträge von Gönnerinnen und Gönnern werden steuerlich abzugsfähig, wenn eine anerkannte Organisation sie bestätigt.</li></ul><h3>Die Betreiber-GmbH</h3><p>Laden und Café brauchen einen professionellen, wirtschaftlich verantworteten Betrieb. So muss der Verein keine unternehmerischen Risiken tragen, und die GmbH muss keine Gemeinwohlaufgaben allein finanzieren. Für die GmbH haben sich bereits Betreiber gefunden, die bereit sind, die Startinvestition zu tragen und mit einem Team aus Angestellten und Freiwilligen den Betrieb sicherzustellen.</p><h3>Idee vor Gewinn</h3><p>Das Konzept ist über Monate ehrenamtlich entstanden. Ziel ist ein lebendiger, dauerhafter Treffpunkt, keine möglichst hohe Rendite. Ein allfälliger Gewinn dient zuerst dazu, die Investition über mehrere Jahre zu amortisieren.</p>',
+                        'body' => '<h3>Der Verein</h3><ul><li><strong>Verankerung:</strong> Der Verein stützt das Projekt in der Bevölkerung ab und trägt es über die Aufbauphase hinaus.</li><li><strong>Fördergelder:</strong> Gesuche an Lotteriefonds und Stiftungen setzen eine klar geregelte Trägerschaft voraus.</li><li><strong>Spenden:</strong> Beiträge von Gönnerinnen und Gönnern werden steuerlich abzugsfähig, wenn eine anerkannte Organisation sie bestätigt.</li></ul><h3>Die Betreiber-GmbH</h3><p>Das Café braucht einen professionellen, wirtschaftlich verantworteten Betrieb. So muss der Verein keine unternehmerischen Risiken tragen, und die GmbH muss keine Gemeinwohlaufgaben allein finanzieren. Für die GmbH haben sich bereits Betreiber gefunden, die bereit sind, die Startinvestition zu tragen und mit einem Team aus Angestellten und Freiwilligen den Betrieb sicherzustellen.</p><h3>Idee vor Gewinn</h3><p>Das Konzept ist über Monate ehrenamtlich entstanden. Ziel ist ein lebendiger, dauerhafter Treffpunkt, keine möglichst hohe Rendite. Ein allfälliger Gewinn dient zuerst dazu, die Investition über mehrere Jahre zu amortisieren.</p>',
                     ]),
                     self::block('steps', [
                         'kicker' => 'Projektstand',
@@ -401,9 +391,9 @@ class ContentSeeder extends Seeder
                         'items' => $this->milestones(short: false),
                     ]),
                     self::block('text', [
-                        'kicker' => '8. Dezember 2026',
-                        'heading' => 'Worüber die Gemeindeversammlung entscheidet.',
-                        'body' => '<p>Um eine Grundsatzfrage: <strong>Soll das hier vorgestellte Konzept der Kerngruppe weiterverfolgt werden?</strong></p><h3>Bis zum Frühling zu tun</h3><ol><li><strong>Bau und Kosten.</strong> Massnahmen priorisieren, belastbare Offerten einholen, Hindernisfreiheit einplanen. Allfällige Mehrkosten kommen im Frühling als Nachtragskredit vor die Versammlung.</li><li><strong>Verträge.</strong> Mietvertrag zwischen Gemeinde und Trägerverein, Betriebsauftrag zwischen Trägerverein und Betreiberin von Laden und Café.</li><li><strong>Trägerschaft.</strong> Trägerverein aufbauen, Betreiber-GmbH gründen und Finanzierung sichern.</li><li><strong>Partner.</strong> Gespräche mit den örtlichen Vereinen und den bestehenden Anbietern im Dorf, damit das Angebot ergänzt statt konkurriert.</li></ol><h3>Erste Kostenschätzung Sanierung und Umbau: CHF 1,25 Millionen</h3><p>Dies sind bestmögliche Planwerte, keine finalisierten Kosten. Wir setzen alles daran, die Differenz zum bestehenden Kredit so gering wie möglich zu halten und die Gemeindekasse nicht zusätzlich zu belasten.</p>',
+                        'kicker' => 'Bis Frühling 2027',
+                        'heading' => 'Was jetzt geklärt wird.',
+                        'body' => '<p>Die Einwohnergemeindeversammlung hat dem Konzept im Grundsatz zugestimmt. Ein Ja ist kein Blankoscheck, sondern der Auftrag, die offenen Punkte zu klären. <strong>Im April 2027 entscheidet die Gemeinde definitiv – mit allen Zahlen auf dem Tisch.</strong></p><h3>Bis zum Frühling zu tun</h3><ol><li><strong>Bau und Kosten.</strong> Massnahmen priorisieren, belastbare Offerten einholen, Hindernisfreiheit einplanen. Allfällige Mehrkosten kommen im Frühling als Nachtragskredit vor die Versammlung.</li><li><strong>Betriebskonzept und Bewilligungen.</strong> Das Konzept im Detail ausarbeiten und die nötigen Bewilligungen klären.</li><li><strong>Verträge.</strong> Mietvertrag zwischen Gemeinde und Trägerverein – mit klaren Regeln für Kündigung und Ausstieg –, Betriebsauftrag zwischen Trägerverein und Betreiberin des Cafés.</li><li><strong>Trägerschaft.</strong> Trägerverein aufbauen, Betreiber-GmbH gründen und Finanzierung sichern, auch mit Fördergeldern von Stiftungen und Lotteriefonds.</li><li><strong>Partner und Nachbarschaft.</strong> Gespräche mit den örtlichen Vereinen und den bestehenden Anbietern im Dorf, damit das Angebot ergänzt statt konkurriert. Hausordnung und Reservationen erarbeiten wir gemeinsam mit den Mietenden im Haus.</li></ol><h3>Erste Kostenschätzung Sanierung und Umbau: CHF 1,25 Millionen</h3><p>Dies sind bestmögliche Planwerte, keine finalisierten Kosten. Wir setzen alles daran, die Differenz zum bestehenden Kredit so gering wie möglich zu halten und die Gemeindekasse nicht zusätzlich zu belasten.</p>',
                     ]),
                     self::block('steps', [
                         'kicker' => 'Partizipation',
@@ -423,12 +413,6 @@ class ContentSeeder extends Seeder
                             ['date' => '2.11.2026', 'title' => 'Gründung des Trägervereins', 'text' => 'Detailplanung der Infoveranstaltung.', 'state' => 'done'],
                             ['date' => '14.11.2026', 'title' => 'Infoveranstaltung', 'text' => 'Öffentliche Vorstellung in der Baslerhof-Scheune.', 'state' => 'done'],
                         ],
-                    ]),
-                    self::block('download', [
-                        'heading' => 'Beilage zur Einwohnergemeindeversammlung',
-                        'text' => 'Die vierseitige Zusammenfassung des Projekts zur Versammlung vom 8. Dezember 2026 (Entwurf vom 10. November 2026).',
-                        'file' => 'dokumente/beilage-egv-8-dezember-2026-entwurf.pdf',
-                        'button_label' => 'Beilage herunterladen (PDF, 4.3 MB)',
                     ]),
                 ],
             ],
@@ -491,7 +475,7 @@ class ContentSeeder extends Seeder
                 'is_published' => true,
                 'show_in_footer' => true,
                 'sort' => 90,
-                'body' => '<h2>Verantwortlich für den Inhalt</h2><p>Verein Treffpunkt Bettingen<br>c/o [NAME, STRASSE NR.]<br>4126 Bettingen<br>Schweiz</p><p>E-Mail: <a href="mailto:info@treffpunkt-bettingen.ch">info@treffpunkt-bettingen.ch</a></p><p>Vertreten durch das Co-Präsidium: Gabriella Ess Dahinden und Frank Behner</p><h2>Bilder</h2><p>Die Visualisierungen von Laden, Café und Untergeschoss sind Stimmungsbilder der Kerngruppe und keine Bauplanung.</p>',
+                'body' => '<h2>Verantwortlich für den Inhalt</h2><p>Verein Treffpunkt Bettingen<br>c/o [NAME, STRASSE NR.]<br>4126 Bettingen<br>Schweiz</p><p>E-Mail: <a href="mailto:info@treffpunkt-bettingen.ch">info@treffpunkt-bettingen.ch</a></p><p>Vertreten durch das Co-Präsidium: Gabriella Ess Dahinden und Frank Behner</p><h2>Bilder</h2><p>Die Visualisierungen von Café und Untergeschoss sind Stimmungsbilder der Kerngruppe und keine Bauplanung.</p>',
             ],
 
             'datenschutz' => [
@@ -504,17 +488,25 @@ class ContentSeeder extends Seeder
         ];
     }
 
-    /** Projektstand laut Beilage zur EGV. */
-    private function milestones(bool $short): array
+    /**
+     * Neue Fassung der Schritte nach der EGV vom 8.12.2026, je mit Datum und Titel
+     * der alten Fassung (für die Migration update_content_after_egv).
+     */
+    public const MILESTONES_AFTER_EGV = [
+        ['old' => ['8.12.2026', 'Gemeindeversammlung: Grundsatzentscheid'], 'new' => ['8.12.2026', 'Ja zum Grundsatzentscheid', 'Die Einwohnergemeindeversammlung stimmt dem Konzept im Grundsatz zu – ohne Dorfladen, mit dem Café im Zentrum.', 'done']],
+        ['old' => ['bis April 2027', 'Gründungen, Kosten, Verträge'], 'new' => ['bis Frühling 2027', 'Offene Punkte klären', 'Betreiber-GmbH gründen, Betriebskonzept ausarbeiten, Kosten, Verträge und Bewilligungen klären – gemeinsam mit den Mietenden im Haus.', 'current']],
+        ['old' => ['Frühling 2027', 'Definitiver Entscheid'], 'new' => ['April 2027', 'Definitiver Entscheid', 'Die Gemeindeversammlung entscheidet mit allen Zahlen auf dem Tisch, allenfalls mit einem Nachtragskredit.', 'planned']],
+    ];
+
+    /** Projektstand laut Beilage zur EGV, nachgeführt nach dem Grundsatzentscheid. */
+    public function milestones(bool $short): array
     {
         $steps = [
             ['Dez. 2025', 'Kredit von CHF 930\'000 bewilligt', 'Die Gemeindeversammlung bewilligt den Kredit für die Teilsanierung der Liegenschaft Hauptstrasse 85 und die Aufwertung ihres Aussenraums. Über die künftige Nutzung wird bewusst noch nicht entschieden.', 'done'],
             ['2026', 'Partizipation und Kerngruppe', 'Zu einem Partizipationsworkshop ist die ganze Bevölkerung eingeladen. Eine Kerngruppe erarbeitet ehrenamtlich das Nutzungs- und Betriebskonzept.', 'done'],
             ['9.9.2026', 'Gemeinderat', 'Die Kerngruppe stellt das Konzept vor. Der Gemeinderat legt es der Gemeindeversammlung zum Grundsatzentscheid vor.', 'done'],
             ['14.11.2026', 'Infoveranstaltung', 'Öffentliche Vorstellung des Konzepts in der Baslerhof-Scheune.', 'done'],
-            ['8.12.2026', 'Gemeindeversammlung: Grundsatzentscheid', 'Soll das Konzept weiterverfolgt werden?', 'current'],
-            ['bis April 2027', 'Gründungen, Kosten, Verträge', 'Trägerverein und Betreiber-GmbH werden gegründet, die Kosten abschliessend geklärt und die Verträge ausgearbeitet.', 'planned'],
-            ['Frühling 2027', 'Definitiver Entscheid', 'Gemeindeversammlung mit den finalen Kosten, allenfalls mit einem Nachtragskredit.', 'planned'],
+            ...array_column(self::MILESTONES_AFTER_EGV, 'new'),
             ['Danach', 'Baueingabe, Umbau und Eröffnung', '', 'planned'],
         ];
 

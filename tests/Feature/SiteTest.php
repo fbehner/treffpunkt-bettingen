@@ -28,11 +28,13 @@ class SiteTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Ein Ort des')
-            ->assertSee('Einkaufen und einkehren.')
+            ->assertSee('Einkehren und begegnen.')
             ->assertSee('Spielen und treffen.')
             ->assertSee('Lesungen')
             ->assertSee('Wo wir stehen.')
-            ->assertSee('Einwohnergemeindeversammlung am 8. Dezember 2026');
+            ->assertSee('Ja an der Gemeindeversammlung')
+            ->assertDontSee('Dorfladen')
+            ->assertDontSee('dorfladen.jpg');
     }
 
     public function test_hauptmenue_enthaelt_die_neuen_seiten(): void
