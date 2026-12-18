@@ -17,8 +17,9 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')
                     ->label('Name')
-                    ->searchable()
-                    ->weight('bold'),
+                    ->searchable(['name', 'username'])
+                    ->weight('bold')
+                    ->description(fn (User $record) => $record->username ? 'Benutzername: '.$record->username : null),
                 TextColumn::make('email')
                     ->label('E-Mail')
                     ->searchable(),

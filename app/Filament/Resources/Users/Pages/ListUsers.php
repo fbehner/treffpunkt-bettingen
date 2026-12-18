@@ -9,8 +9,12 @@ use App\Support\Invitations;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 
 class ListUsers extends ListRecords
@@ -49,11 +53,36 @@ class ListUsers extends ListRecords
                     ->multiple()
                     ->searchable()
                     ->required()
-                    ->options(fn () => MembershipPerson::invitable()
-                        ->mapWithKeys(fn (MembershipPerson $p) => [$p->id => $p->fullName().' – '.$p->accountEmail()]))
-                    ->helperText('Aus aktiven Mitgliedschaften, mit E-Mail-Adresse, noch ohne Konto oder offene Einladung.'),
-            ])
-            ->action(function (array $data) {
+                    ->live()
+                    ->options(fn () => MembershipPerson::invitable()->mapWithKeys(fn (MembershipPerson $p) => [
+                        $p->id => $p->fullName().' – '.$p->accountEmail().' ('.(MembershipPerson::RELATIONS[$p->relation] ?? $p->relation).', Nr. '.$p->membership->number.')',
+                    ]))
+                    ->afterStateUpdated(function (?array $state, Get $get, Set $set) {
+                        // Adressen vorschlagen, schon Eingetipptes behalten
+                        $current = (array) $get('emails');
+                        $emails = [];
+                        foreach (MembershipPerson::with('membership')->whereKey($state ?? [])->get() as $p) {
+                            $emails[$p->id] = filled($current[$p->id] ?? null) ? $current[$p->id] : $p->accountEmail();
+                        }
+                        $set('emails', $emails);
+                    })
+                    ->helperText('Aus aktiven Mitgliedschaften, noch ohne Konto oder offene Einladung. Bei Paaren könnt ihr beide wählen – auch mit gemeinsamer Adresse.'),
+                Section::make('E-Mail-Adressen')
+                    ->description('Jede Person bekommt ihre eigene, persönlich adressierte Einladung. Teilt sich ein Paar eine Adresse, wählt bei der Registrierung jede Person einen eigenen Benutzernamen und meldet sich damit an. Eine hier geänderte eigene Adresse wird auch im Backoffice gespeichert.')
+                    ->visible(fn (Get $get) => filled($get('people')))
+                    ->schema(fn (Get $get) => MembershipPerson::query()
+                        ->with('membership.people')
+                        ->whereKey((array) $get('people'))
+                        ->get()
+                        ->map(fn (MembershipPerson $p) => TextInput::make('emails.'.$p->id)
+                            ->label($p->fullName())
+                            ->email()
+                            ->required()
+                            ->maxLength(160)
+                            ->validationAttribute('E-Mail für '.$p->fullName())
+                            ->helperText($p->sharesEmail() ? 'Gemeinsame Adresse – wer sich als zweite Person registriert, wählt einen Benutzernamen.' : null))
+                        ->all()),
+            ])->action(function (array $data) {
                 abort_unless(auth()->user()?->canManageMembers(), 403);
 
                 $invitable = MembershipPerson::invitable()->keyBy('id');
@@ -61,10 +90,17 @@ class ListUsers extends ListRecords
                 $failed = [];
                 foreach ((array) $data['people'] as $id) {
                     $person = $invitable->get((int) $id);
-                    if (! $person) {
+                    $email = trim((string) ($data['emails'][$id] ?? ''));
+                    if (! $person || $email === '') {
                         continue;
                     }
-                    $invitation = Invitations::invite($person->accountEmail(), $person->fullName());
+
+                    // Neue eigene Adresse auch im Backoffice festhalten
+                    if (blank($person->email) && mb_strtolower($email) !== mb_strtolower((string) $person->membership->email)) {
+                        $person->update(['email' => $email]);
+                    }
+
+                    $invitation = Invitations::invite($email, $person->fullName(), $person->id);
                     $invitation->sent_at ? $sent[] = $person->fullName() : $failed[] = $person->fullName();
                 }
 

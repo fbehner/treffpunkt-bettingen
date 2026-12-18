@@ -52,6 +52,13 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
   Einladungslinks bleiben nach dem Senden gültig. Vereinsmitglieder lassen sich
   in der Benutzerliste direkt einladen („Vereinsmitglied einladen“,
   `MembershipPerson::invitable()`) – nur mit Rolle `mitglieder` sichtbar.
+  Paare dürfen sich eine E-Mail-Adresse teilen: `users.email` ist nicht eindeutig,
+  dafür gibt es `users.username` (Pflicht, sobald die Adresse schon ein Konto hat).
+  Anmeldung mit E-Mail oder Benutzername über `App\Auth\LoginUserProvider`
+  (bei gemeinsamer Adresse entscheidet das Passwort); eigene Login-/Passwort-Seiten
+  in `App\Filament\Auth`, Passwort-Mail `App\Notifications\ResetPassword`
+  (Schlüssel = Benutzername, falls vorhanden). Einladungen merken sich die Person
+  (`invitations.membership_person_id`) und sprechen sie mit Namen an.
 - Beitrittsgesuche: mögliche Duplikate erkennen
   (`MembershipApplication::possibleDuplicates()`), still als Duplikat erledigen.
 - Ton der Website: „ihr/euch“ (wie auf dem Plakat). E-Mails an

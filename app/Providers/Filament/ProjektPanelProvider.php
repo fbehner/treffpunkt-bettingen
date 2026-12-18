@@ -36,8 +36,8 @@ class ProjektPanelProvider extends PanelProvider
         return $panel
             ->id('projekt')
             ->path('projektteam')
-            ->login()
-            ->passwordReset()
+            ->login(\App\Filament\Auth\Login::class)
+            ->passwordReset(\App\Filament\Auth\RequestPasswordReset::class, \App\Filament\Auth\ResetPassword::class)
             ->profile(isSimple: false)
             ->brandName('Treffpunkt · Projektteam')
             ->font('Inter', url: asset('fonts/inter.css'), provider: LocalFontProvider::class)

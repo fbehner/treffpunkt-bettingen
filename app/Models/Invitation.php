@@ -16,7 +16,7 @@ class Invitation extends Model
     /** Gültigkeit eines Einladungslinks in Tagen. */
     public const VALID_DAYS = 14;
 
-    protected $fillable = ['email', 'name', 'token_hash', 'invited_by', 'user_id', 'expires_at', 'accepted_at', 'sent_at'];
+    protected $fillable = ['email', 'name', 'membership_person_id', 'token_hash', 'invited_by', 'user_id', 'expires_at', 'accepted_at', 'sent_at'];
 
     protected $casts = [
         'expires_at' => 'datetime',
@@ -27,6 +27,12 @@ class Invitation extends Model
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by');
+    }
+
+    /** Eingeladene Person aus dem Backoffice (bei „Vereinsmitglied einladen“). */
+    public function person(): BelongsTo
+    {
+        return $this->belongsTo(MembershipPerson::class, 'membership_person_id');
     }
 
     public function user(): BelongsTo

@@ -4,7 +4,7 @@
             <p class="kicker text-rost">Einladung</p>
             <h1 class="display mt-4 text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.95]">Konto <span class="text-rost">anlegen.</span></h1>
             <p class="mt-6 max-w-xl text-xl leading-relaxed">
-                {{ $invitation->inviter?->name ?? 'Der Verein' }} hat dich eingeladen, bei der Verwaltung der Website mitzuarbeiten.
+                @if ($invitation->name)<strong>{{ $invitation->name }}</strong>, @endif{{ $invitation->inviter?->name ?? 'der Verein' }} hat dich eingeladen, bei der Verwaltung der Website mitzuarbeiten.
                 Lege hier dein Passwort fest.
             </p>
 
@@ -23,10 +23,20 @@
 
                 <label class="field" for="email">E-Mail
                     <input type="email" id="email" value="{{ $invitation->email }}" readonly aria-readonly="true" class="bg-beige!">
-                    <small>Mit dieser Adresse meldest du dich später an.</small>
+                    <small>{{ $needsUsername ? 'Diese Adresse nutzt bereits ein anderes Konto – du meldest dich deshalb mit deinem Benutzernamen an.' : 'Mit dieser Adresse meldest du dich später an.' }}</small>
                 </label>
                 <label class="field" for="name">Vorname und Name
                     <input type="text" id="name" name="name" value="{{ old('name', $invitation->name) }}" autocomplete="name" required>
+                </label>
+                <label class="field" for="username">Benutzername{{ $needsUsername ? '' : ' (optional)' }}
+                    <input type="text" id="username" name="username" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" pattern="[a-z0-9][a-z0-9._\-]{2,39}" @required($needsUsername)>
+                    <small>
+                        @if ($needsUsername)
+                            Pflicht, weil ihr euch die E-Mail-Adresse teilt. 3–40 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- oder Unterstrich, z. B. „andrea.muster“.
+                        @else
+                            Wer sich eine E-Mail-Adresse teilt, braucht später einen Benutzernamen. Ihr könnt ihn schon jetzt wählen.
+                        @endif
+                    </small>
                 </label>
                 <label class="field" for="password">Passwort
                     <input type="password" id="password" name="password" autocomplete="new-password" minlength="10" required>

@@ -33,8 +33,8 @@ class BackofficePanelProvider extends PanelProvider
         return $panel
             ->id('backoffice')
             ->path('backoffice')
-            ->login()
-            ->passwordReset()
+            ->login(\App\Filament\Auth\Login::class)
+            ->passwordReset(\App\Filament\Auth\RequestPasswordReset::class, \App\Filament\Auth\ResetPassword::class)
             ->profile(isSimple: false)
             ->brandName('Treffpunkt · Backoffice')
             ->font('Inter', url: asset('fonts/inter.css'), provider: LocalFontProvider::class)

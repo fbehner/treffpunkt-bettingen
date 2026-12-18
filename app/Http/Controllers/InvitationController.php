@@ -25,7 +25,11 @@ class InvitationController extends Controller
             return view('invitation.invalid', ['invitation' => $invitation]);
         }
 
-        return view('invitation.register', ['invitation' => $invitation, 'token' => $token]);
+        return view('invitation.register', [
+            'invitation' => $invitation,
+            'token' => $token,
+            'needsUsername' => User::emailInUse($invitation->email),
+        ]);
     }
 
     public function store(Request $request, string $token): View|RedirectResponse
@@ -36,23 +40,29 @@ class InvitationController extends Controller
             return view('invitation.invalid', ['invitation' => $invitation]);
         }
 
+        // Teilt sich die Adresse ein anderes Konto (z. B. Partner/in), ist ein Benutzername Pflicht.
+        $needsUsername = User::emailInUse($invitation->email);
+        $request->merge(['username' => User::normalizeUsername($request->input('username'))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
+            'username' => [$needsUsername ? 'required' : 'nullable', 'string', 'regex:'.User::USERNAME_PATTERN, 'unique:users,username'],
             'password' => ['required', 'confirmed', Password::min(10)],
         ], [
             'password.confirmed' => 'Die beiden Passwörter stimmen nicht überein.',
+            'username.required' => 'Mit dieser E-Mail-Adresse gibt es schon ein Konto (z. B. deiner Partnerin oder deines Partners). Bitte wähle einen eigenen Benutzernamen.',
+            'username.regex' => 'Der Benutzername braucht 3–40 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Binde- oder Unterstrich (ohne @).',
+            'username.unique' => 'Diesen Benutzernamen gibt es schon. Bitte wähle einen anderen.',
         ], [
             'name' => 'Name',
+            'username' => 'Benutzername',
             'password' => 'Passwort',
         ]);
-
-        if (User::query()->where('email', $invitation->email)->exists()) {
-            return back()->withErrors(['name' => 'Für diese E-Mail-Adresse gibt es bereits ein Konto. Bitte melde dich an oder nutze „Passwort vergessen“.']);
-        }
 
         $user = DB::transaction(function () use ($invitation, $data) {
             $user = User::create([
                 'name' => $data['name'],
+                'username' => $data['username'] ?? null,
                 'email' => $invitation->email,
                 'password' => $data['password'],
                 'roles' => [],

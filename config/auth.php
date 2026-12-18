@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // Eigener Provider: E-Mail oder Benutzername (App\Auth\LoginUserProvider)
+            'driver' => 'login-eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

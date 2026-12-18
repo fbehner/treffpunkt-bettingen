@@ -51,6 +51,7 @@ class User extends Authenticatable implements FilamentUser
 
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'roles',
@@ -76,6 +77,40 @@ class User extends Authenticatable implements FilamentUser
             'is_active' => 'boolean',
             'roles' => 'array',
         ];
+    }
+
+    /** Erlaubte Zeichen für Benutzernamen (ohne @, damit sie nie wie eine Adresse aussehen). */
+    public const USERNAME_PATTERN = '/^[a-z0-9][a-z0-9._-]{2,39}$/';
+
+    public static function normalizeUsername(?string $value): ?string
+    {
+        $value = mb_strtolower(trim((string) $value));
+
+        return $value === '' ? null : $value;
+    }
+
+    /** Teilt sich das Konto die E-Mail-Adresse mit anderen? Dann ist der Benutzername Pflicht. */
+    public static function emailInUse(string $email, ?int $exceptId = null): bool
+    {
+        return static::query()
+            ->whereRaw('lower(email) = ?', [mb_strtolower(trim($email))])
+            ->when($exceptId, fn ($q) => $q->whereKeyNot($exceptId))
+            ->exists();
+    }
+
+    /**
+     * Schlüssel für Passwort-Links: der Benutzername, falls vorhanden – so kommen
+     * sich Konten mit gemeinsamer Adresse nicht in die Quere.
+     */
+    public function getEmailForPasswordReset(): string
+    {
+        return $this->username ?: $this->email;
+    }
+
+    /** Wie man sich anmeldet: Benutzername oder E-Mail. */
+    public function loginName(): string
+    {
+        return $this->username ?: $this->email;
     }
 
     public function hasRole(string $role): bool

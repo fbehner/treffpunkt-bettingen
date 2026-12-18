@@ -4,6 +4,10 @@
 Hallo{{ $invitation->name ? ' '.$invitation->name : '' }}
 
 {{ $invitation->inviter?->name ?? 'Der Verein' }} lädt dich ein, ein Konto für die Verwaltung der Website treffpunkt-bettingen.ch anzulegen.
+@if ($invitation->name)
+
+**Diese Einladung ist persönlich für {{ $invitation->name }}.** Teilt ihr euch diese E-Mail-Adresse, bekommt jede Person ihre eigene Einladung und legt mit ihrem Link ein eigenes Konto an – mit eigenem Benutzernamen und Passwort.
+@endif
 
 <x-mail::button :url="$link">
 Konto anlegen

@@ -31,11 +31,12 @@ class Invitations
     }
 
     /** Neue Einladung anlegen und senden (z. B. für Vereinsmitglieder aus der Benutzerliste). */
-    public static function invite(string $email, ?string $name = null): Invitation
+    public static function invite(string $email, ?string $name = null, ?int $personId = null): Invitation
     {
         $invitation = Invitation::create([
             'email' => Str::lower(trim($email)),
             'name' => $name,
+            'membership_person_id' => $personId,
             'invited_by' => auth()->id(),
             // Vorläufig; beim Senden wird ein neues Token erzeugt.
             'token_hash' => Invitation::hash(Str::random(48)),

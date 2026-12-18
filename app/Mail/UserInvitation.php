@@ -20,7 +20,7 @@ class UserInvitation extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Einladung: Zugang zur Verwaltung des Treffpunkt Bettingen');
+        return new Envelope(subject: 'Einladung'.($this->invitation->name ? ' für '.$this->invitation->name : '').': Zugang zur Verwaltung des Treffpunkt Bettingen');
     }
 
     public function content(): Content
