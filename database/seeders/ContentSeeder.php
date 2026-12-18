@@ -22,6 +22,7 @@ class ContentSeeder extends Seeder
         $this->pages();
         $this->retirePlaceholders();
         $this->posts();
+        $this->call(ProjectSeeder::class);
     }
 
     /** Bilder und PDFs in den öffentlichen Speicher kopieren (falls nicht vorhanden). */

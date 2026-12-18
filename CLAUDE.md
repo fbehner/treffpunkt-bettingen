@@ -58,13 +58,28 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
   Bearbeitetes – er läuft bei jedem Deploy.
 - Rollen (`users.roles`, mehrere möglich): `admin` = Webadmin (Benutzer,
   Einstellungen, Inhalte), `redaktion` = Inhalte, `mitglieder` = Backoffice
-  Mitglieder, `reservationen` = Backoffice Reservationen.
+  Mitglieder, `reservationen` = Backoffice Reservationen, `projektteam` /
+  `projektleitung` = Projektbereich.
   Zugriff je Bereich: `User::PANEL_ROLES`; jede Backoffice-Resource/-Widget prüft
   zusätzlich ihre Rolle (`canManageMembers()` / `canManageReservations()`).
   Webadmin sieht ohne `mitglieder` keine Personendaten – so lassen.
 - Raumreservation: Pakete in `App\Support\RoomPackage`, Regeln in
   `App\Support\ReservationRules`, Mails über `App\Support\ReservationMails`.
   Nur Status `bestaetigt` belegt einen Raum.
+- Projektbereich für das Aufbauprojekt: eigenes Panel `projekt` unter
+  **`/projektteam`** (nicht `/projekt` – das ist die öffentliche Seite), Code unter
+  `app/Filament/Projekt/`, Ansichten `resources/views/filament/projekt/`, eigenes
+  Theme `resources/css/filament/projekt/theme.css` (in `vite.config.js`).
+  Aufgaben-Board (Kanban), Aufgabenliste, Zeitplan (Gantt, serverseitig
+  gezeichnet), Organigramm, Dateiablage. Alle im Team bearbeiten Aufgaben und
+  Dateien (`isProjectMember()`); Phasen, Meilensteine und Organigramm nur
+  `projektleitung` (`isProjectLead()`). Löschen: Projektleitung oder wer es erfasst hat.
+  Zuweisen einer Aufgabe schickt eine Mail (`App\Support\ProjectMails`, nie an
+  sich selbst). Dateien auf der privaten Disk `projekt`
+  (`storage/app/private/projekt`), Download nur über die geschützte Route
+  `filament.projekt.dateien.download`. Upload-Grenze 40 MB (`config/livewire.php`,
+  PHP-Grenzen des Hostings gelten zusätzlich). Startinhalte aus den Folien legt
+  `ProjectSeeder` an – nur solange der Bereich ganz leer ist.
 - Produktiv-DB ist **MySQL 5.7**: keine JSON-Spalten mit Default, keine
   Funktions-Defaults in Migrationen.
 - Datum/Zeit aus `attributesToArray()` kommen als UTC-ISO – vor dem Anzeigen in

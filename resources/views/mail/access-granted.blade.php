@@ -15,6 +15,11 @@ Website-Verwaltung öffnen
 Backoffice öffnen
 </x-mail::button>
 @endif
+@if ($user->hasRole('projektteam') || $user->hasRole('projektleitung'))
+<x-mail::button :url="url('/projektteam')">
+Projektbereich öffnen
+</x-mail::button>
+@endif
 
 Deine Aufgaben: {{ $user->roleLabels() }}
 

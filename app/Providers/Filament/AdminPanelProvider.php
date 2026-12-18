@@ -69,6 +69,11 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedIdentification)
                     ->url('/backoffice')
                     ->visible(fn () => auth()->user()?->canAccessPanel(filament()->getPanel('backoffice')) ?? false),
+                Action::make('projekt')
+                    ->label('Projektbereich')
+                    ->icon(Heroicon::OutlinedRectangleStack)
+                    ->url('/projektteam')
+                    ->visible(fn () => auth()->user()?->canAccessPanel(filament()->getPanel('projekt')) ?? false),
             ])
             ->middleware([
                 EncryptCookies::class,

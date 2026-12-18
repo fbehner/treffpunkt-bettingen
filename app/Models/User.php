@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -20,12 +21,16 @@ class User extends Authenticatable implements FilamentUser
      * - redaktion: Inhalte der Website bearbeiten
      * - mitglieder: Backoffice – Gesuche, Mitglieder, Beiträge (Personendaten)
      * - reservationen: Backoffice – Raumreservationen (ohne Mitgliederdaten)
+     * - projektteam: Projektbereich – Aufgaben, Dateien, Übersichten
+     * - projektleitung: Projektbereich – zusätzlich Phasen, Meilensteine, Organigramm
      */
     public const ROLES = [
         'admin' => 'Webadmin',
         'redaktion' => 'Redaktion',
         'mitglieder' => 'Mitgliederverwaltung',
         'reservationen' => 'Reservationen',
+        'projektteam' => 'Projektteam',
+        'projektleitung' => 'Projektleitung',
     ];
 
     public const ROLE_HINTS = [
@@ -33,12 +38,15 @@ class User extends Authenticatable implements FilamentUser
         'redaktion' => 'Website: Seiten, Angebote und Aktuelles bearbeiten',
         'mitglieder' => 'Backoffice: Beitrittsgesuche, Mitglieder und Beiträge',
         'reservationen' => 'Backoffice: Raumreservationen bestätigen und erfassen',
+        'projektteam' => 'Projektbereich: Aufgaben, Dateien, Organigramm und Zeitplan',
+        'projektleitung' => 'Projektbereich: zusätzlich Phasen, Meilensteine und Organigramm ändern',
     ];
 
     /** Welche Rollen in welchen Bereich dürfen. */
     public const PANEL_ROLES = [
         'admin' => ['admin', 'redaktion'],
         'backoffice' => ['mitglieder', 'reservationen'],
+        'projekt' => ['projektteam', 'projektleitung'],
     ];
 
     protected $fillable = [
@@ -88,6 +96,26 @@ class User extends Authenticatable implements FilamentUser
     public function canManageReservations(): bool
     {
         return $this->is_active && $this->hasRole('reservationen');
+    }
+
+    /** Projektbereich: Aufgaben und Dateien. */
+    public function isProjectMember(): bool
+    {
+        return $this->is_active && ($this->hasRole('projektteam') || $this->hasRole('projektleitung'));
+    }
+
+    /** Projektbereich: Phasen, Meilensteine und Organigramm ändern. */
+    public function isProjectLead(): bool
+    {
+        return $this->is_active && $this->hasRole('projektleitung');
+    }
+
+    /** Aktive Konten im Projektteam (für Auswahlfelder). */
+    public static function projectMembers(): Builder
+    {
+        return static::query()->where('is_active', true)
+            ->where(fn ($q) => $q->whereJsonContains('roles', 'projektteam')->orWhereJsonContains('roles', 'projektleitung'))
+            ->orderBy('name');
     }
 
     /** Nur aktive Konten mit passender Rolle dürfen in einen Bereich. */

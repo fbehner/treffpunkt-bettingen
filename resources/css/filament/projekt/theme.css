@@ -1,0 +1,5 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/* Theme des Projektbereichs: Klassen aus Board, Gantt-Chart und Organigramm mitbauen */
+@source '../../../../app/Filament/Projekt/**/*';
+@source '../../../../resources/views/filament/projekt/**/*';

@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Dateiablage des Projektteams – nicht öffentlich, Download nur im Projektbereich
+        'projekt' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/projekt'),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
