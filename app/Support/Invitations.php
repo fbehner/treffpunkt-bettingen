@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 /**
  * Ablauf: Einladen → Registrieren (ohne Rollen) → Webadmin vergibt Rollen.
@@ -27,6 +28,23 @@ class Invitations
         }
 
         return $sent;
+    }
+
+    /** Neue Einladung anlegen und senden (z. B. für Vereinsmitglieder aus der Benutzerliste). */
+    public static function invite(string $email, ?string $name = null): Invitation
+    {
+        $invitation = Invitation::create([
+            'email' => Str::lower(trim($email)),
+            'name' => $name,
+            'invited_by' => auth()->id(),
+            // Vorläufig; beim Senden wird ein neues Token erzeugt.
+            'token_hash' => Invitation::hash(Str::random(48)),
+            'expires_at' => now(),
+        ]);
+
+        self::send($invitation);
+
+        return $invitation;
     }
 
     /** Nach der Registrierung alle aktiven Webadmins informieren. */

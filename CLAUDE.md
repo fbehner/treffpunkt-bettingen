@@ -49,7 +49,9 @@ Vereinswebsite **treffpunkt-bettingen.ch**. Der Betreuer (Frank) lässt die Webs
   (gemeinsame Teile in `App\Filament\Shared\SentMails`).
 - Benutzerkonten entstehen nur über Einladungen (`App\Support\Invitations`):
   Einladen → Registrieren per Link (ohne Rollen) → Webadmin vergibt Rollen.
-  Einladungslinks bleiben nach dem Senden gültig.
+  Einladungslinks bleiben nach dem Senden gültig. Vereinsmitglieder lassen sich
+  in der Benutzerliste direkt einladen („Vereinsmitglied einladen“,
+  `MembershipPerson::invitable()`) – nur mit Rolle `mitglieder` sichtbar.
 - Beitrittsgesuche: mögliche Duplikate erkennen
   (`MembershipApplication::possibleDuplicates()`), still als Duplikat erledigen.
 - Ton der Website: „ihr/euch“ (wie auf dem Plakat). E-Mails an

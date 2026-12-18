@@ -5,10 +5,13 @@ namespace Tests\Feature;
 use App\Filament\Resources\Invitations\Pages\CreateInvitation;
 use App\Filament\Resources\Invitations\Pages\ListInvitations;
 use App\Filament\Resources\Users\Pages\EditUser;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Mail\AccessGranted;
 use App\Mail\NewUserRegistered;
 use App\Mail\UserInvitation;
 use App\Models\Invitation;
+use App\Models\Membership;
+use App\Models\MembershipPerson;
 use App\Models\User;
 use Database\Seeders\ContentSeeder;
 use Filament\Facades\Filament;
@@ -170,5 +173,42 @@ class InvitationTest extends TestCase
 
         $this->assertSame('offen', $invitation->fresh()->status());
         Mail::assertSent(UserInvitation::class, 2);
+    }
+
+    public function test_vereinsmitglieder_einladen(): void
+    {
+        $this->admin->update(['roles' => ['admin', 'mitglieder']]);
+        $this->actingAs($this->admin);
+
+        $active = Membership::create(['number' => 1, 'type' => 'familie', 'fee' => 80, 'email' => 'Familie@Example.test', 'joined_at' => '2026-01-01']);
+        $haupt = $active->people()->create(['relation' => 'haupt', 'first_name' => 'Anna', 'last_name' => 'Muster']);
+        $kind = $active->people()->create(['relation' => 'kind', 'first_name' => 'Tim', 'last_name' => 'Muster']);
+        $partner = $active->people()->create(['relation' => 'partner', 'first_name' => 'Beat', 'last_name' => 'Muster', 'email' => 'beat@example.test']);
+        $left = Membership::create(['number' => 2, 'type' => 'einzel', 'fee' => 50, 'email' => 'weg@example.test', 'joined_at' => '2025-01-01', 'left_at' => '2026-06-30']);
+        $left->people()->create(['relation' => 'haupt', 'first_name' => 'Weg', 'last_name' => 'Gezogen']);
+        $hasAccount = Membership::create(['number' => 3, 'type' => 'einzel', 'fee' => 50, 'email' => $this->admin->email, 'joined_at' => '2025-01-01']);
+        $hasAccount->people()->create(['relation' => 'haupt', 'first_name' => 'Frank', 'last_name' => 'Admin']);
+
+        // Auswahl: aktive Mitglieder mit eigener Adresse, ohne Konto; Kind ohne Adresse nicht
+        $this->assertEqualsCanonicalizing([$haupt->id, $partner->id], MembershipPerson::invitable()->pluck('id')->all());
+        $this->assertSame('familie@example.test', strtolower($haupt->accountEmail()));
+        $this->assertNull($kind->accountEmail());
+
+        Livewire::test(ListUsers::class)
+            ->callAction('inviteMembers', ['people' => [$haupt->id, $partner->id]])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(2, Invitation::count());
+        $this->assertSame('Anna Muster', Invitation::where('email', 'familie@example.test')->first()->name);
+        Mail::assertSent(UserInvitation::class, 2);
+
+        // Danach nicht mehr in der Auswahl
+        $this->assertCount(0, MembershipPerson::invitable());
+    }
+
+    public function test_vereinsmitglied_einladen_nur_mit_mitgliederverwaltung(): void
+    {
+        $this->actingAs($this->admin);
+        Livewire::test(ListUsers::class)->assertActionHidden('inviteMembers');
     }
 }
